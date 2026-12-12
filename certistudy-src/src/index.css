@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+
+  /* Tema oscuro (por defecto) */
+  --color-background: #12131a;
+  --color-surface: #1a1c26;
+  --color-surface-alt: #22242f;
+  --color-border: #2e3140;
+  --color-foreground: #f6f4ee;
+  --color-primary: #5b8cff;
+  --color-primary-dim: #3a63c8;
+  --color-warning: #ffd23f;
+  --color-success: #4fd67a;
+  --color-accent: #c084fc;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+/* Tema claro: se activa con data-theme="light" en <html> (ver AppContext) */
+:root[data-theme="light"] {
+  --color-background: #f6f4ee;
+  --color-surface: #fff;
+  --color-surface-alt: #f0eee5;
+  --color-border: #e1dccb;
+  --color-foreground: #17181f;
+  --color-primary-dim: #2f4fa0;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-dim);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}

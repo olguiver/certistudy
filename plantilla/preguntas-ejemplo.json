@@ -1,0 +1,77 @@
+{
+  "Certificacion": "EJEMPLO-101",
+  "Preguntas": [
+    {
+      "Id": 1,
+      "TipoPregunta": "Normal",
+      "Pregunta": "Which service stores unstructured data such as images and videos?\n{{img1}}",
+      "PreguntaEsp": "¿Qué servicio almacena datos no estructurados como imágenes y videos?",
+      "UrlOrigen": "https://example.com/pregunta/1",
+      "DragAndDrop": "",
+      "DropDown": "",
+      "Respuestas": [
+        { "Id": 1, "Respuesta": "Blob storage", "RespuestaEsp": "Almacenamiento de blobs", "DropDown": "0", "Drag": null, "Correcto": true },
+        { "Id": 2, "Respuesta": "Table storage", "RespuestaEsp": "Almacenamiento de tablas", "DropDown": "0", "Drag": null, "Correcto": false },
+        { "Id": 3, "Respuesta": "Queue storage", "RespuestaEsp": "Almacenamiento de colas", "DropDown": "0", "Drag": null, "Correcto": false }
+      ]
+    },
+    {
+      "Id": 2,
+      "TipoPregunta": "Multiple",
+      "Pregunta": "Which TWO are relational database engines? Each correct answer presents a complete solution.",
+      "PreguntaEsp": "¿Cuáles DOS son motores de bases de datos relacionales?",
+      "UrlOrigen": "",
+      "DragAndDrop": "",
+      "DropDown": "",
+      "Respuestas": [
+        { "Id": 1, "Respuesta": "PostgreSQL", "RespuestaEsp": "PostgreSQL", "DropDown": "0", "Drag": null, "Correcto": true },
+        { "Id": 2, "Respuesta": "MySQL", "RespuestaEsp": "MySQL", "DropDown": "0", "Drag": null, "Correcto": true },
+        { "Id": 3, "Respuesta": "Redis", "RespuestaEsp": "Redis", "DropDown": "0", "Drag": null, "Correcto": false }
+      ]
+    },
+    {
+      "Id": 3,
+      "TipoPregunta": "DropDown",
+      "Pregunta": "To complete the sentence, select the appropriate option in the answer area.",
+      "PreguntaEsp": "Para completar la oración, seleccione la opción adecuada.",
+      "UrlOrigen": "",
+      "DragAndDrop": "",
+      "DropDown": "Descriptive analytics tells you {{drop1}} and is usually shown in {{drop2}}.",
+      "Respuestas": [
+        { "Id": 1, "Respuesta": "what happened in the past", "RespuestaEsp": "qué ocurrió en el pasado", "DropDown": "1", "Drag": null, "Correcto": true },
+        { "Id": 2, "Respuesta": "what will happen", "RespuestaEsp": "qué ocurrirá", "DropDown": "1", "Drag": null, "Correcto": false },
+        { "Id": 3, "Respuesta": "dashboards", "RespuestaEsp": "tableros", "DropDown": "2", "Drag": null, "Correcto": true },
+        { "Id": 4, "Respuesta": "stored procedures", "RespuestaEsp": "procedimientos almacenados", "DropDown": "2", "Drag": null, "Correcto": false }
+      ]
+    },
+    {
+      "Id": 4,
+      "TipoPregunta": "DragAndDrop",
+      "Pregunta": "Match the analytics type to its description. Each option may be used once.",
+      "PreguntaEsp": "Relaciona el tipo de análisis con su descripción.",
+      "UrlOrigen": "",
+      "DragAndDrop": "{{drag1}} Why did it happen?\n{{drag2}} What will happen?\n{{drag3}} What should we do?",
+      "DropDown": "",
+      "Respuestas": [
+        { "Id": 1, "Respuesta": "Diagnostic", "RespuestaEsp": "Diagnóstico", "DropDown": "0", "Drag": "1", "Correcto": true },
+        { "Id": 2, "Respuesta": "Predictive", "RespuestaEsp": "Predictivo", "DropDown": "0", "Drag": "2", "Correcto": true },
+        { "Id": 3, "Respuesta": "Prescriptive", "RespuestaEsp": "Prescriptivo", "DropDown": "0", "Drag": "3", "Correcto": true },
+        { "Id": 4, "Respuesta": "Cognitive", "RespuestaEsp": "Cognitivo", "DropDown": "0", "Drag": null, "Correcto": false }
+      ]
+    },
+    {
+      "Id": 5,
+      "TipoPregunta": "3TrueFalse",
+      "Pregunta": "For each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+      "PreguntaEsp": "Para cada afirmación, seleccione Sí si es verdadera; de lo contrario, No.",
+      "UrlOrigen": "",
+      "DragAndDrop": "",
+      "DropDown": "",
+      "Respuestas": [
+        { "Id": 1, "Respuesta": "Normalization reduces data redundancy.", "RespuestaEsp": "La normalización reduce la redundancia de datos.", "DropDown": "0", "Drag": null, "Correcto": true },
+        { "Id": 2, "Respuesta": "Normalization removes all relationships between tables.", "RespuestaEsp": "La normalización elimina todas las relaciones entre tablas.", "DropDown": "0", "Drag": null, "Correcto": false },
+        { "Id": 3, "Respuesta": "Normalization improves data integrity.", "RespuestaEsp": "La normalización mejora la integridad de los datos.", "DropDown": "0", "Drag": null, "Correcto": true }
+      ]
+    }
+  ]
+}

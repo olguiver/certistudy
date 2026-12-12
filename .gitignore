@@ -1,0 +1,27 @@
+# ── Datos de cada certificación (locales, no van a la plantilla) ──
+data/
+imagenes/*
+!imagenes/.gitkeep
+/*.json
+
+# ── Binario original y material extraído de él ──
+*.exe
+extracted/
+
+# ── Dependencias y builds ──
+node_modules/
+dist/
+*.tsbuildinfo
+certistudy-src/vite.config.js
+certistudy-src/vite.config.d.ts
+src-tauri/target/
+src-tauri/gen/
+
+# ── Configuración personal de Claude Code ──
+.claude/settings.local.json
+
+# ── Sistema / editor ──
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
