@@ -1,7 +1,8 @@
 # CertiStudy: reglas del proyecto
 
 App web de estudio para certificaciones. Este repositorio es una **plantilla**: cada copia carga el banco de preguntas de una certificación distinta.
-El código vive en `certistudy-src/` (ver su `README.md`). Datos locales, fuera de git: `data/certistudy.db`, `imagenes/` y el JSON de preguntas. Formato de ejemplo en `plantilla/preguntas-ejemplo.json`.
+El código vive en `certistudy-src/` (ver su `README.md`).
+**Antes de analizar o cambiar funcionalidad, lee `certistudy-src/docs/funcionalidad.md`**: describe pantallas, modos, reglas de calificación, estadísticas, API, base de datos, un mapa "quiero cambiar X → archivo" y observaciones/bugs conocidos. Si un cambio altera la funcionalidad, ese documento debe actualizarse (tarea del `documentador`). Datos locales, fuera de git: `data/certistudy.db`, `imagenes/` y el JSON de preguntas. Formato de ejemplo en `plantilla/preguntas-ejemplo.json`.
 
 ## Roles
 

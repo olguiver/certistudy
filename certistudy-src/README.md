@@ -25,6 +25,10 @@ Por defecto usa los datos de la carpeta padre (los mismos del `.exe` original):
 
 Se pueden cambiar con variables de entorno: `PORT`, `CERTISTUDY_DATA_DIR`, `CERTISTUDY_IMAGES_DIR`.
 
+## Documentación
+
+- [docs/funcionalidad.md](docs/funcionalidad.md): funcionalidad completa (pantallas, modos de estudio, calificación, estadísticas, API, base de datos, mapa de archivos y observaciones).
+
 ## Estructura
 
 ```
