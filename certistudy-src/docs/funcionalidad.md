@@ -122,6 +122,28 @@ Campos del modal (`src/components/modals/PersonalizeModal.tsx`): "IDs específic
 - Al iniciar cualquier modo: se crea una sesión nueva (`qIndex 0`, sin aciertos/errores, sin estrellas), la sección pasa a `STUDY`, y se borra `lastResult`.
 - El orden de la cola de Practicar y Simulación **no es aleatorio**. Para mezclar, usar "Randomizar" (Sidebar).
 
+### Función interna `openSession`
+
+- `openSession(mode, queue, qIndex)` en `src/context/StudyContext.tsx`: crea la sesión (aciertos y errores vacíos, sin estrellas), borra `lastResult` y pasa a `STUDY`.
+- `startMode` construye la cola (filtros por tipo, errores, difíciles) y llama a `openSession(mode, queue, 0)`.
+- El enlace directo (abajo) también llama a `openSession`, directamente y con la cola completa de visibles.
+
+### Enlace directo `?pregunta=N`
+
+`N` es el `id` de la pregunta en la BD (el mismo que aparece como "#id" en la pregunta). Efecto en `src/context/StudyContext.tsx` (`deepLinkDone`, un `useRef`).
+
+- Se evalúa **una sola vez por carga**, cuando termina `bankLoading`.
+- Usa la cola completa de preguntas visibles (orden del banco) y abre la pregunta N en modo `practicar`.
+
+| Situación | Resultado |
+|---|---|
+| Banco vacío (`preguntas.length === 0`) | No hace nada. El parámetro **no** se quita de la URL. |
+| `N` existe y está visible | Inicia `practicar` con la cola completa visible, en la posición de N. Quita el parámetro. |
+| `N` no existe, está oculta o no es numérico | Toast warn "La pregunta #N no existe o está oculta." (con el valor tal cual). No cambia de sección. Quita el parámetro. |
+
+- Quitar el parámetro: `window.history.replaceState` (conserva ruta y hash).
+- No pasa por `startMode`, así que no aplica sus filtros ni su toast de cola vacía.
+
 ---
 
 ## 5. Flujo de una pregunta
@@ -431,6 +453,7 @@ Todas son `POST /api/<comando>` con JSON en el cuerpo. Respuesta `200 {"result":
 | `get_config` | — | `{ theme, updatedAt }` | `theme` por defecto `"dark"`. |
 | `set_theme` | `{ theme }` | `{ theme, updatedAt }` | Solo `"light"` o `"dark"` (cualquier otro → dark). |
 | `get_images_dir` | — | `"/imagenes"` | Ruta pública de las imágenes (en `index.js`). |
+| `get_images_path` | — | `{ imagesDir }` | Ruta absoluta en disco de la carpeta de imágenes (en `index.js`, `CERTISTUDY_IMAGES_DIR` o `../imagenes`). Lo usan herramientas externas (CertiQuestion) que copian imágenes antes de llamar a `import_questions`. Sin wrapper en `src/lib/api.ts`. |
 | `get_questions_bank` | — | `{ certification, preguntas[] }` | Incluye ocultas (`Oculta: true`); el cliente las filtra. |
 | `create_question` | `{ input }` (PreguntaInput) | Pregunta creada | Valida; inserta al final. |
 | `update_question` | `{ id, input }` | Pregunta actualizada | Reemplaza respuestas. Conserva id, `oculta` y orden. |
@@ -498,6 +521,7 @@ Archivo: `CERTISTUDY_DATA_DIR/certistudy.db` (por defecto `D:\dp900\CertiStudyEx
 | Ejemplo que descarga el modal JSON | `EXAMPLE_QUESTION` en `src/components/modals/JsonQuestionModal.tsx` |
 | Colores y tema claro/oscuro | `src/index.css` (variables `--color-*` en `:root` y `:root[data-theme="light"]`); `src/context/AppContext.tsx` (`toggleTheme`); `server/config.js` (`set_theme`) |
 | Reglas de "No mostrar" (qué se excluye) | `visiblePreguntas` en `src/context/StudyContext.tsx` |
+| Enlace directo a una pregunta (`?pregunta=N`) | Efecto `deepLinkDone` en `src/context/StudyContext.tsx` |
 | Esquema de la base de datos | `server/db.js` (`SCHEMA`, `migrate`, `SCHEMA_VERSION`) |
 
 ---
@@ -554,3 +578,8 @@ Comportamientos peculiares o posibles bugs. **No se corrigieron.**
 32. **Import ignora campos obligatorios**: `parsePregunta` no valida que `Pregunta` no esté vacío (a diferencia de crear/editar). `Certificacion` puede ser `""`.
 33. **Meta fija**: el objetivo diario de 20 no se puede cambiar desde la UI ni desde la API (no hay comando para cambiarlo).
 34. **Imágenes faltantes**: no hay manejo de error; la imagen aparece rota.
+
+### Enlace directo `?pregunta=N`
+
+35. **Banco vacío**: con `preguntas.length === 0`, el efecto marca `deepLinkDone` como hecho antes de comprobar nada. No quita `?pregunta=N` de la URL y no vuelve a evaluarlo, aunque después se importen preguntas. Solo se reevalúa al recargar la página. Lo mismo ocurre si falla la carga del banco (`StudyContext.tsx`, efecto de `deepLinkDone`).
+36. **Valor no numérico**: `Number("abc")` da `NaN`, así que no encuentra nada y el toast muestra el texto tal cual ("La pregunta #abc no existe o está oculta."). Un valor vacío (`?pregunta=`) da `0` y el toast queda "La pregunta # no existe o está oculta.".

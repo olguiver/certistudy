@@ -133,6 +133,24 @@ export function StudyProvider({ children }: { children: ReactNode }) {
     return bank;
   }, []);
 
+  // Crea la sesión de estudio con la cola dada, empezando en qIndex.
+  const openSession = useCallback(
+    (mode: StudyMode, queue: Pregunta[], qIndex: number) => {
+      setSession({
+        mode,
+        queue,
+        qIndex,
+        aciertos: [],
+        errores: [],
+        flagged: new Set(),
+        phase: "question",
+      });
+      setLastResult(null);
+      setActiveSection("STUDY");
+    },
+    [setActiveSection],
+  );
+
   const startMode = useCallback(
     (mode: StudyMode, tipo?: string) => {
       let queue = visiblePreguntas;
@@ -164,20 +182,27 @@ export function StudyProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setSession({
-        mode,
-        queue,
-        qIndex: 0,
-        aciertos: [],
-        errores: [],
-        flagged: new Set(),
-        phase: "question",
-      });
-      setLastResult(null);
-      setActiveSection("STUDY");
+      openSession(mode, queue, 0);
     },
-    [visiblePreguntas, studyState.history, showToast, setActiveSection],
+    [visiblePreguntas, studyState.history, showToast, openSession],
   );
+
+  // Enlace directo ?pregunta=N: una sola vez, cuando el banco ya cargó.
+  const deepLinkDone = useRef(false);
+  useEffect(() => {
+    if (deepLinkDone.current || bankLoading) return;
+    deepLinkDone.current = true;
+    if (preguntas.length === 0) return;
+    const url = new URL(window.location.href);
+    const raw = url.searchParams.get("pregunta");
+    if (raw === null) return;
+    const id = Number(raw);
+    const index = visiblePreguntas.findIndex((p) => Number(p.id) === id);
+    if (index === -1) showToast(`La pregunta #${raw} no existe o está oculta.`, "warn");
+    else openSession("practicar", visiblePreguntas, index);
+    url.searchParams.delete("pregunta");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [bankLoading, preguntas.length, visiblePreguntas, showToast, openSession]);
 
   const goNext = useCallback(() => {
     setLastResult(null);

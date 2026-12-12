@@ -29,6 +29,8 @@ const commands = {
   ...questionCommands,
   ...studyCommands,
   get_images_dir: () => "/imagenes",
+  // Ruta absoluta en disco de la carpeta de imágenes (para herramientas externas que copian archivos).
+  get_images_path: () => ({ imagesDir }),
 };
 
 const app = express();
