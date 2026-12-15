@@ -215,9 +215,16 @@ Mapeo de tipo a componente: `switch` en `src/components/study/AnswerArea.tsx`. D
 | `Normal` | `SingleChoice.tsx` | Radio: una opción. | Correcta si hay una opción seleccionada **y** es `Correcto`. Sin selección = incorrecta. | No se muestra. |
 | `Multiple` | `MultipleChoice.tsx` | Checkbox: varias opciones. | Correcta si **todas** las respuestas con `Correcto` están seleccionadas. Marcar opciones incorrectas **no** penaliza. | No se muestra. |
 | `DropDown` | `DropDownAnswer.tsx` | Un `<select>` por cada hueco `{{dropN}}` en `DropDown`. Opciones = respuestas con `DropDown == N`. | Correcta si, en **cada** hueco, la opción elegida tiene `Correcto === true`. Cada select empieza con la **primera opción de su grupo** ya seleccionada. | Sí, al comprobar (siempre, acierte o no). |
-| `DragAndDrop` **automático** (al menos una respuesta con `Drag`) | `DragAndDropAuto.tsx` | Arrastrar opciones a los huecos `{{dragN}}` de `DragAndDrop`. | Correcta si, para **cada posición** que aparece en algún `Drag`, la respuesta colocada en ese hueco tiene esa posición entre sus `Drag`. Huecos sin solución o respuestas sobrantes no afectan. | Sí, al comprobar. |
-| `DragAndDrop` **manual** (ninguna respuesta con `Drag`) | `DragAndDropManual.tsx` | Arrastrar (solo visual, no se valida). | No se califica. "Comprobar" revela la imagen y los botones "Estuvo bien" (`true`) / "Marcar como error" (`false`) → el usuario se autoevalúa. | Sí, al revelar (antes de calificar). |
+| `DragAndDrop` **automático** (al menos una respuesta con `Drag`) | `DragAndDropAuto.tsx` | Arrastrar la opción al hueco `{{dragN}}`, o clic en la opción y luego en el hueco. Teclado: foco en la opción + Enter/Espacio, luego Enter en el hueco. Clic en un hueco lleno lo vacía. Interfaz compartida en `DragDropBoard.tsx`. Se bloquea tras comprobar. | Correcta si, para **cada posición** que aparece en algún `Drag`, la respuesta colocada en ese hueco tiene esa posición entre sus `Drag`. Huecos sin solución o respuestas sobrantes no afectan. | Sí, al comprobar. |
+| `DragAndDrop` **manual** (ninguna respuesta con `Drag`) | `DragAndDropManual.tsx` | Igual que el automático (arrastrar, clic o teclado; interfaz compartida en `DragDropBoard.tsx`). Solo visual: mientras la imagen está revelada se puede seguir moviendo; se bloquea al calificar. | No se califica. "Comprobar" revela la imagen y los botones "Estuvo bien" (`true`) / "Marcar como error" (`false`) → el usuario se autoevalúa. | Sí, al revelar (antes de calificar). |
 | `3TrueFalse` | `TrueFalseAnswer.tsx` | Tabla: cada afirmación, Sí / No (radio). | Correcta si **cada fila contestada** coincide con `Correcto` (`"true"`→Sí, `"false"`→No). Filas sin contestar **no cuentan como error**. Ojo: si no se contesta nada, la comprobación da correcta (ver Observaciones). | Sí, al comprobar. |
+
+**DragAndDrop sin plantilla de huecos (huecos automáticos).** Si `DragAndDrop` no tiene ningún marcador `{{dragN}}` (vacío o solo texto), `DragDropBoard.tsx` (`autoSlots`) no usa la plantilla y genera huecos:
+
+- Huecos numerados `"1"`… `"N"`, en columna vertical, cada uno con la etiqueta "Hueco N". Encima aparece la nota: "Esta pregunta no tiene plantilla de huecos: ordena las opciones según el área de respuesta de la imagen."
+- N = mayor posición de los `Drag` de las respuestas. Si no hay ninguna, nº de respuestas con `Correcto: true`. Si tampoco, nº de respuestas. Mínimo 1.
+- Las claves `"1"`… `"N"` son las mismas posiciones que `Drag`. Si las respuestas tienen `Drag`, la pregunta se autocalifica igual que una plantilla normal (modo automático). Si ninguna respuesta tiene `Drag`, queda en modo manual (autoevaluación con la imagen).
+- Si la plantilla tiene texto sin marcadores, ese texto se muestra encima de la nota y de la lista "Hueco N" (`DragDropBoard.tsx`, bloque `autoSlots`).
 
 Notas comunes:
 - "Desordenar respuestas" (`shuffleAnswers`, por defecto activo) baraja `Respuestas` una vez por pregunta al montarla (incluye opciones de DropDown). No afecta a DragAndDrop por posiciones (se usa `Id`).
@@ -370,6 +377,7 @@ Modal `ConfigModal` (botón Configuración del header). Cierra con X o clic fuer
 - Si Tipo = DragAndDrop: "Plantilla de arrastrar y soltar" (`DragAndDrop`), con `{{drag1}}`…
 - Respuestas (mínimo 1 para guardar; se puede quitar si hay más de una): casilla "Correcta", texto inglés, texto español, y según el tipo: "Grupo" (DropDown, por defecto `"0"`) o "Posición(es)" (DragAndDrop, ej. `2` o `2,3`).
 - Validaciones en cliente: texto de pregunta obligatorio ("El texto de la pregunta es obligatorio."), cada respuesta con texto ("Cada respuesta necesita texto."), y posición con formato `^\d+(\s*,\s*\d+)*$` ("La posición de cada respuesta debe ser un número, o varios separados por comas (ej: 2,3).").
+- Advertencia no bloqueante (no impide guardar): en el bloque `tipo === "DragAndDrop"`, debajo de "Plantilla de arrastrar y soltar", aparece "Sin marcadores {{dragN}} se generarán huecos automáticos numerados." cuando la plantilla no contiene ningún `{{dragN}}` (regex `/\{\{drag\d+\}\}/`, `QuestionForm.tsx`). No aparece en DropDown ni en otros tipos.
 
 ### Agregar por JSON (`JsonQuestionModal.tsx`)
 
@@ -412,7 +420,7 @@ Ejemplo completo: `D:\dp900\CertiStudyExe\plantilla\preguntas-ejemplo.json` (cin
 | `Pregunta` | Sí en el formulario; en importación no se valida vacío | Enunciado. Acepta `\n` y `{{imgN}}`. |
 | `PreguntaEsp` | No | Enunciado en español (se muestra con "Mostrar traducción"). |
 | `UrlOrigen` | No | Enlace de "Ver explicación en la fuente". |
-| `DragAndDrop` | Solo DragAndDrop | Plantilla con `{{dragN}}`. |
+| `DragAndDrop` | Solo DragAndDrop | Plantilla con `{{dragN}}`. Puede ir vacía o sin marcadores: el tablero genera huecos automáticos (sección 6). El servidor no valida este campo. |
 | `DropDown` | Solo DropDown | Plantilla con `{{dropN}}`. |
 | `Respuestas` | Sí (mín. 1) | Opciones. |
 | `Respuestas[].Respuesta` | Sí | Texto de la opción. |
@@ -500,6 +508,8 @@ Archivo: `CERTISTUDY_DATA_DIR/certistudy.db` (por defecto `D:\dp900\CertiStudyEx
 |---|---|
 | Agregar un tipo de pregunta nuevo | `src/types.ts` (`TipoPregunta`); componente nuevo en `src/components/study/`; `case` en `src/components/study/AnswerArea.tsx`; etiqueta y lista `TIPOS` en `src/lib/questions.ts`; opción del select en `src/components/modals/QuestionForm.tsx` |
 | Regla de calificación de un tipo | Su componente en `src/components/study/` (`SingleChoice`, `MultipleChoice`, `DropDownAnswer`, `DragAndDropAuto`, `DragAndDropManual`, `TrueFalseAnswer`) |
+| Interacción de arrastrar/clic en DragAndDrop | `src/components/study/DragDropBoard.tsx` (columna de opciones, huecos, arrastre, clic y teclado) |
+| Huecos automáticos de DragAndDrop sin plantilla | `src/components/study/DragDropBoard.tsx` (`autoSlots`) |
 | Etiquetas de tipo (texto en pantalla) | `TIPO_LABELS` en `src/lib/questions.ts` |
 | Umbrales de dificultad (Nueva/Fácil/Media/Difícil, 80% / 50%, mínimo 2) | `difficultyOf` en `src/lib/questions.ts` |
 | Umbral del modo "Preguntas difíciles" (< 50%, mínimo 2) | `startMode`, rama `dificiles`, en `src/context/StudyContext.tsx` |
@@ -536,7 +546,7 @@ Comportamientos peculiares o posibles bugs. **No se corrigieron.**
 2. **Normal sin selección**: "Comprobar" sin elegir opción cuenta como **error** y se registra en la BD (`SingleChoice.tsx`).
 3. **Multiple**: marcar opciones incorrectas además de las correctas **no** penaliza (`MultipleChoice.tsx`, comentario "igual que en la versión original"). Puede ser decisión intencional; conviene confirmarlo.
 4. **DropDown**: cada select empieza con la primera opción de su grupo ya seleccionada. Si no se toca y esa opción es la correcta, pasa sin contestar (`DropDownAnswer.tsx`).
-5. **DragAndDrop automático**: una misma respuesta se puede colocar en varios huecos sin validación, y no hay forma de quitar una opción de un hueco (solo reemplazarla) (`DragAndDropAuto.tsx`).
+5. **DragAndDrop automático**: una misma respuesta se puede colocar en varios huecos a la vez, sin validación. Al ponerla en un hueco nuevo, su copia anterior no se quita del otro (`DragAndDropAuto.tsx`, `DragDropBoard.tsx`).
 6. **DropDown sin opciones**: si un grupo `{{dropN}}` no tiene respuestas, el select queda vacío y la pregunta siempre falla. El formulario crea respuestas con grupo `"0"` por defecto (`QuestionForm.tsx`).
 7. **Sin validación de respuesta correcta**: ni el servidor (`validate`) ni el formulario exigen al menos una respuesta con `Correcto: true`.
 
@@ -566,7 +576,7 @@ Comportamientos peculiares o posibles bugs. **No se corrigieron.**
 23. **Error al cargar el banco**: si falla `get_questions_bank`, `bankLoading` pasa a false y se muestra el estado vacío "No hay preguntas cargadas". El error solo va a la consola (`StudyContext.tsx`).
 24. **Tema inicial**: el tema arranca en `dark` hasta que llega `get_config`, así que en modo claro puede haber un parpadeo (`AppContext.tsx`).
 25. **Efecto dentro de setState**: `toggleTheme` llama `saveTheme` dentro del updater de `setTheme`. En StrictMode puede ejecutarse dos veces (no rompe, pero es frágil) (`AppContext.tsx`).
-26. **HTML sin escapar**: el enunciado (`Pregunta`) y el texto de plantillas DropDown/DragAndDrop se insertan con `dangerouslySetInnerHTML`. Cualquier HTML del JSON se interpreta (`StudyView.tsx`, `DropDownAnswer.tsx`, `DragAndDropAuto.tsx`, `DragAndDropManual.tsx`). Es un riesgo bajo porque el JSON es local, pero conviene saberlo.
+26. **HTML sin escapar**: el enunciado (`Pregunta`) y el texto de plantillas DropDown/DragAndDrop se insertan con `dangerouslySetInnerHTML`. Cualquier HTML del JSON se interpreta (`StudyView.tsx`, `DropDownAnswer.tsx`, `DragDropBoard.tsx`). Es un riesgo bajo porque el JSON es local, pero conviene saberlo.
 27. **Textos de DP-900 en el código**: `EXAMPLE_QUESTION` en `JsonQuestionModal.tsx` tiene contenido y URL de DP-900 (examtopics). Un comentario en `server/questions.js` también usa "DP-900" como ejemplo. Contradice la regla de CLAUDE.md de no tener contenido específico de una certificación fuera de los ejemplos.
 28. **Cierre de modales inconsistente**: `ConfigModal`, `PersonalizeModal` y `ConfirmDialog` cierran al hacer clic fuera. `QuestionForm`, `QuestionsEditor` y `JsonQuestionModal` solo cierran con sus botones.
 
@@ -583,3 +593,7 @@ Comportamientos peculiares o posibles bugs. **No se corrigieron.**
 
 35. **Banco vacío**: con `preguntas.length === 0`, el efecto marca `deepLinkDone` como hecho antes de comprobar nada. No quita `?pregunta=N` de la URL y no vuelve a evaluarlo, aunque después se importen preguntas. Solo se reevalúa al recargar la página. Lo mismo ocurre si falla la carga del banco (`StudyContext.tsx`, efecto de `deepLinkDone`).
 36. **Valor no numérico**: `Number("abc")` da `NaN`, así que no encuentra nada y el toast muestra el texto tal cual ("La pregunta #abc no existe o está oculta."). Un valor vacío (`?pregunta=`) da `0` y el toast queda "La pregunta # no existe o está oculta.".
+
+### DragAndDrop
+
+37. **Posición 0 en huecos automáticos**: `parseDragPositions` acepta `"0"`, pero los huecos automáticos empiezan en `"1"`. Una respuesta con `Drag: "0"` en una pregunta sin plantilla no puede colocarse en ningún hueco y la pregunta no tiene solución. `maxPos` también ignora el 0 (cae a la cuenta de correctas). Con plantilla `{{drag0}}` sí funciona (`DragDropBoard.tsx`, `src/lib/questions.ts`).

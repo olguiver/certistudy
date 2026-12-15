@@ -204,6 +204,11 @@ export default function QuestionForm({
                 className={`${inputClass} resize-y`}
                 placeholder="Ej: {{drag1}} Descripción del primer hueco..."
               />
+              {!/\{\{drag\d+\}\}/.test(dragTemplate) && (
+                <p className="mt-1.5 text-[11px] text-warning">
+                  Sin marcadores {"{{dragN}}"} se generarán huecos automáticos numerados.
+                </p>
+              )}
               <p className="mt-1.5 text-[11px] text-foreground/40">
                 Usa marcadores <code>{"{{drag1}}"}</code>, <code>{"{{drag2}}"}</code>… uno por cada
                 zona donde se suelta una opción, y pon en el campo "Posición" de cada respuesta el
